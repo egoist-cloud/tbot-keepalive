@@ -9,5 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Ping TBOT health
-        run: curl -sS -m 30 -o /dev/null -w 'health HTTP %{http_code}\n' https://tbot-gcus.onrender.com/health || true
+      - name: Ping TBOT /ping and /health
+        run: |
+          set -u
+          base="https://talent-tbot.onrender.com"
+          code=$(curl -sS -m 60 --retry 3 --retry-delay 10 --retry-all-errors -o /dev/null -w '%{http_code}' "${base}/ping" || echo 000)
+          echo "ping HTTP ${code}"
+          code=$(curl -sS -m 60 --retry 2 --retry-delay 10 -o /dev/null -w '%{http_code}' "${base}/health" || echo 000)
+          echo "health HTTP ${code}"
+          test "${code}" = "200"
